@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: semantic-cache-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile.render
+    healthCheckPath: /health
+    envVars:
+      - key: REDIS_URL          # from Redis Cloud (free 30 MB database, includes Search)
+        sync: false
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_PROVIDER
+        value: openai
+      - key: LLM_MODEL
+        value: gpt-4o-mini
+      - key: LLM_BASE_URL
+        sync: false
+      - key: CACHE_DISTANCE_THRESHOLD
+        value: "0.2"
+      - key: CACHE_TTL_SECONDS
+        value: "86400"

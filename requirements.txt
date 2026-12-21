@@ -1,0 +1,9 @@
+# Core app (no embedding engine; pick one below or via the Dockerfiles)
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2.7
+redisvl>=0.4.1,<1
+redis>=5
+numpy>=1.26
+openai>=1.40
+python-dotenv>=1.0

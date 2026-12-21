@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      redis:
+        image: redis/redis-stack-server:latest
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 3s --health-timeout 3s --health-retries 20
+    env:
+      REDIS_URL: redis://localhost:6379
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Unit, API and Redis integration tests
+        run: pytest -v
+
+  render-image:
+    # Builds the Render image and runs it for real: fastembed model + Redis + fake LLM
+    runs-on: ubuntu-latest
+    needs: tests
+    services:
+      redis:
+        image: redis/redis-stack-server:latest
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 3s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f Dockerfile.render -t semantic-cache-render .
+      - name: Run container
+        run: |
+          docker run -d --name app --network host --memory 512m \
+            -e REDIS_URL=redis://localhost:6379 -e LLM_PROVIDER=fake semantic-cache-render
+          for i in $(seq 1 60); do curl -sf localhost:8000/health && break; sleep 2; done
+      - name: End-to-end check with the real embedding model
+        run: python scripts/check_live.py http://localhost:8000
+      - name: Memory use
+        if: always()
+        run: docker stats --no-stream app; docker logs app | tail -30
