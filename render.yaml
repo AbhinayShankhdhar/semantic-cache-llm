@@ -13,10 +13,12 @@ services:
       - key: LLM_PROVIDER
         value: openai
       - key: LLM_MODEL
-        value: gpt-4o-mini
+      - key: LLM_MAX_TOKENS
+        value: "2000"
+        value: openai/gpt-oss-20b
       - key: LLM_BASE_URL
         sync: false
       - key: CACHE_DISTANCE_THRESHOLD
-        value: "0.2"
+        value: "0.10"
       - key: CACHE_TTL_SECONDS
         value: "86400"
