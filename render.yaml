@@ -13,11 +13,11 @@ services:
       - key: LLM_PROVIDER
         value: openai
       - key: LLM_MODEL
-      - key: LLM_MAX_TOKENS
-        value: "2000"
         value: openai/gpt-oss-20b
       - key: LLM_BASE_URL
         sync: false
+      - key: LLM_MAX_TOKENS
+        value: "2000"
       - key: CACHE_DISTANCE_THRESHOLD
         value: "0.10"
       - key: CACHE_TTL_SECONDS
